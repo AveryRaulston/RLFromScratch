@@ -24,10 +24,16 @@ def get_random_state() -> tuple[int, int]:
 
 # Purpose: To initialize all of the Q factors (state-action pairs) for grid world
 # PreConditions: None
-# PostConditions: value of all state-action pairs have been set to 0
+# PostConditions: value of all valid state-action pairs have been set to 0
 def init_q_factors() -> dict[tuple[int, int, str], int]:
     states = [(row, col) for row in range(len(WORLD)) for col in range(len(WORLD[0]))]
-    pairs = {(row, col, action): 0 for row, col in states for action in ACTIONS}
+    pairs = {}
+    for state in states:
+        row, col = state
+        actions = get_all_possible_actions(state)
+        for action in actions:
+            pairs[(row, col, action)] = 0
+    
     return pairs
 
 def update_state(current_state: tuple[int, int], action: str) -> tuple[int, int]:
@@ -40,11 +46,10 @@ def update_state(current_state: tuple[int, int], action: str) -> tuple[int, int]
 #       ALSO: NOT ALL ACTIONS ARE AVAILABLE TO ALL STATES, FIX IT
     return (0, 0)
 
-# PURPOSE: To choose an action based on a current state
+# PURPOSE: To compute all possible actions for a given state
 # PreConditions: start_state is a valid coordinate in WORLD
-# Notes: actions are chosen uniformly
-def choose_action(start_state: tuple[int, int]) -> str:
-    row, col = start_state
+def get_all_possible_actions(state: tuple[int, int]) -> list[str]:
+    row, col = state
     min_col = 0
     min_row = 0
     max_col = len(WORLD[0]) - 1
@@ -58,7 +63,14 @@ def choose_action(start_state: tuple[int, int]) -> str:
         actions.remove("LEFT")
     elif col == max_col:
         actions.remove("RIGHT")
-    
+    return actions
+
+
+# PURPOSE: To choose an action based on a current state
+# PreConditions: start_state is a valid coordinate in WORLD
+# Notes: actions are chosen uniformly
+def choose_action(state: tuple[int, int]) -> str:
+    actions = get_all_possible_actions(state)
     return random.choice(actions)
 
 
